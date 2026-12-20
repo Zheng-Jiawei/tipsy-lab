@@ -108,7 +108,7 @@ input::placeholder{color:#ad9fbe}
 .level span{color:var(--accent);font-variant-numeric:tabular-nums}
 .level input{grid-column:1/-1;width:100%;height:40px;margin:0;accent-color:var(--accent);cursor:pointer}
 .sheet [data-test-buzz]{margin-top:16px}
-.penalty{padding:8px;border-radius:12px;animation:penaltyPulse 1.2s ease-out 2}
+.penalty{padding:8px;border-radius:12px;animation:penaltyPulse .3s ease-out 2}
 @keyframes penaltyPulse{0%,66%,100%{background:transparent}12%,48%{background:rgba(var(--rgb),.21);color:#fff;text-shadow:0 0 10px var(--accent)}}
 .x{position:absolute;right:13px;top:13px}
 .x .circle{border:none;background:transparent}
@@ -392,6 +392,8 @@ const sound=(()=>{
  // 部分 iPhone 可以通过系统开关获得短触感，无法控制马达持续时间。
  const vibration=typeof navigator.vibrate==='function'?'pattern':
    navigator.maxTouchPoints && 'switch' in document.createElement('input')?'tap':'none'
+ const pulseMs=200, gapMs=100
+ const penaltyPattern=[pulseMs,gapMs,pulseMs]
  let penaltyUntil=0, secondTap
  function tap(){
    const label=document.createElement('label'), input=document.createElement('input')
@@ -417,15 +419,15 @@ const sound=(()=>{
    if(!penalty && now<penaltyUntil)return false
    try{
      if(vibration==='pattern'){
-       if(!navigator.vibrate(penalty?[800,400,800]:30))return false
+       if(!navigator.vibrate(penalty?penaltyPattern:30))return false
      }else{
        tap()
        if(penalty){
          clearTimeout(secondTap)
-         secondTap=setTimeout(()=>{if(!document.hidden&&prefs.vibrate)tap()},1200)
+         secondTap=setTimeout(()=>{if(!document.hidden&&prefs.vibrate)tap()},pulseMs+gapMs)
        }
      }
-     if(penalty)penaltyUntil=now+2000
+     if(penalty)penaltyUntil=now+2*pulseMs+gapMs
      return true
    }catch{return false}
  }
@@ -527,9 +529,9 @@ function settingsPage(){
  const feedback=sound.vibration==='none'
    ?hint('当前浏览器不支持网页振动，受罚时会在屏幕上提示两次。')
    :toggle('vibrate','振动反馈')+(prefs.vibrate?test+'<p class="hint feedback" role="status">'+
-     (sound.vibration==='tap'?'本机仅可尝试短触感，无法持续振动。':'受罚时振动两次，每次 0.8 秒。')+'</p>':'')
+     (sound.vibration==='tap'?'本机仅可尝试短触感，无法持续振动。':'受罚时短振两次，每次 0.2 秒，间隔 0.1 秒。')+'</p>':'')
  return title('游戏设置')+level+toggle('music','背景音乐')+toggle('fx','游戏音效')+feedback+
-   '<p class="offline">'+esc(offline)+'</p>'+hint('微醺研究所 · v1.0.2')
+   '<p class="offline">'+esc(offline)+'</p>'+hint('微醺研究所 · v1.0.3')
 }
 function openDialog(kind){
  if(s.page==='wordList'){

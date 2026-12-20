@@ -1,4 +1,4 @@
-const VERSION = '102'
+const VERSION = '103'
 const prefix = 'tipsylab-' + self.registration.scope + '-'
 const cacheName = prefix + VERSION
 const files = ['index.html']
